@@ -1861,7 +1861,7 @@
 
         <div class="hero__video-wrap" id="hero-video-wrap">
           <div class="hero__video-frame" id="hero-video-frame">
-            <video class="hero__video" id="hero-video" controls autoplay muted playsinline preload="auto">
+            <video class="hero__video" id="hero-video" controls autoplay playsinline preload="auto">
               <source src="assets/video_para_pagina_de_vendas_1080p.mp4" type="video/mp4">
             </video>
             <button class="hero__video-close" id="hero-video-close" type="button" aria-label="Fechar vídeo">
@@ -2872,11 +2872,33 @@
 
       var dismissed = false;
 
-      var tryPlay = function () {
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
+      /* Tenta tocar com som. Se o navegador bloquear, toca mudo e liga o som
+         no primeiro toque, clique ou tecla do visitante. */
+      var unmuteOnInteraction = function () {
+        var unmute = function () {
+          video.muted = false;
+          video.volume = 1;
+          ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) {
+            document.removeEventListener(ev, unmute, true);
+          });
+        };
+        ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) {
+          document.addEventListener(ev, unmute, true);
+        });
       };
-      tryPlay();
+
+      var startPlayback = function () {
+        video.muted = false;
+        var p = video.play();
+        if (!p || !p.catch) return;
+        p.catch(function () {
+          video.muted = true;
+          var q = video.play();
+          if (q && q.catch) q.catch(function () {});
+          unmuteOnInteraction();
+        });
+      };
+      startPlayback();
 
       var setFloating = function (on) {
         frame.classList.toggle('is-floating', on);
