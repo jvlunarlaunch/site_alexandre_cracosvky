@@ -280,13 +280,17 @@
 
     .hero__note { font-size: 15px; color: var(--on-dark); }
 
-    .hero__text { display: flex; flex-direction: column; gap: 28px; }
+    /* Mobile: título, vídeo, subtítulo e botão em uma única coluna. */
+    .hero__text { display: contents; }
+    .hero__title { order: 0; }
+    .hero__video { order: 1; }
+    .hero__lead { order: 2; }
+    .hero__actions { order: 3; }
 
     .hero__video {
       width: 100%;
       aspect-ratio: 16 / 9;
       display: block;
-      order: -1;                 /* mobile: vídeo acima da headline */
       background: #000;
       border: 1px solid var(--line-dark);
       border-radius: var(--radius);
@@ -315,7 +319,8 @@
 
       .hero > .container { width: 100%; }
 
-      .hero__video { order: 0; }
+      .hero__text { display: flex; flex-direction: column; }
+      .hero__title, .hero__video, .hero__lead, .hero__actions { order: 0; }
 
       .hero__title { font-size: clamp(32px, 3.5vw, 52px); }
 
