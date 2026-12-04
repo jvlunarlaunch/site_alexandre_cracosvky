@@ -2872,6 +2872,62 @@
 
       var dismissed = false;
 
+      /* Métricas no Google Analytics 4 (mesma tag G-TPYX87CYFQ da página). */
+      var VIDEO_TITLE = 'Formação - vídeo do hero';
+      var track = function (name, extra) {
+        if (typeof gtag !== 'function') return;
+        var params = { video_title: VIDEO_TITLE };
+        for (var k in extra) params[k] = extra[k];
+        gtag('event', name, params);
+      };
+
+      var started = false;
+      var completed = false;
+      var marks = [10, 25, 50, 75, 90];
+      var firedMarks = {};
+      var wasMuted = video.muted;
+
+      var markStart = function () {
+        if (started) return;
+        started = true;
+        track('video_start', { video_percent: 0 });
+      };
+      video.addEventListener('playing', markStart);
+      /* o autoplay pode começar antes deste script carregar */
+      if (!video.paused && video.readyState > 2) markStart();
+
+      /* quem pula para frente não "assistiu" os marcos que ficaram para trás */
+      video.addEventListener('seeked', function () {
+        if (!video.duration) return;
+        var pct = (video.currentTime / video.duration) * 100;
+        marks.forEach(function (m) { if (pct >= m) firedMarks[m] = true; });
+      });
+
+      video.addEventListener('timeupdate', function () {
+        if (!video.duration || video.seeking) return;
+        var pct = (video.currentTime / video.duration) * 100;
+        for (var i = marks.length - 1; i >= 0; i--) {
+          var m = marks[i];
+          /* só conta progresso assistido: ignora quem pulou direto para o trecho */
+          if (pct >= m && pct < m + 3 && !firedMarks[m]) {
+            firedMarks[m] = true;
+            track('video_progress', { video_percent: m });
+            break;
+          }
+        }
+      });
+
+      video.addEventListener('ended', function () {
+        if (completed) return;
+        completed = true;
+        track('video_complete', { video_percent: 100 });
+      });
+
+      video.addEventListener('volumechange', function () {
+        if (wasMuted && !video.muted) track('video_unmute', {});
+        wasMuted = video.muted;
+      });
+
       /* Tenta tocar com som. Se o navegador bloquear, toca mudo e liga o som
          no primeiro toque, clique ou tecla do visitante. */
       var unmuteOnInteraction = function () {
@@ -2922,6 +2978,9 @@
       if (close) {
         close.addEventListener('click', function () {
           dismissed = true;
+          track('video_float_close', {
+            video_percent: video.duration ? Math.round((video.currentTime / video.duration) * 100) : 0
+          });
           video.pause();
           setFloating(false);
         });
