@@ -283,18 +283,75 @@
     /* Mobile: título, vídeo, subtítulo e botão em uma única coluna. */
     .hero__text { display: contents; }
     .hero__title { order: 0; }
-    .hero__video { order: 1; }
+    .hero__video-wrap { order: 1; }
     .hero__lead { order: 2; }
     .hero__actions { order: 3; }
 
-    .hero__video {
+    /* O wrap reserva o espaço; o frame vira um mini player fixo ao rolar. */
+    .hero__video-wrap {
       width: 100%;
       aspect-ratio: 16 / 9;
+    }
+
+    .hero__video-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero__video {
+      width: 100%;
+      height: 100%;
       display: block;
       background: #000;
       border: 1px solid var(--line-dark);
       border-radius: var(--radius);
       box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero__video-close {
+      display: none;
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      background: var(--navy);
+      border: 1px solid var(--line-dark);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .hero__video-close:hover { background: var(--navy-hover); }
+
+    .hero__video-frame.is-floating {
+      position: fixed;
+      z-index: 20;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      width: min(340px, 46vw);
+      height: auto;
+      aspect-ratio: 16 / 9;
+      animation: hero-float-in 0.25s ease-out;
+    }
+
+    .hero__video-frame.is-floating .hero__video {
+      box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+    }
+
+    .hero__video-frame.is-floating .hero__video-close { display: flex; }
+
+    @keyframes hero-float-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero__video-frame.is-floating { animation: none; }
     }
 
     @media (max-width: 959px) { .hero { padding-top: 28px; } }
@@ -320,7 +377,7 @@
       .hero > .container { width: 100%; }
 
       .hero__text { display: flex; flex-direction: column; }
-      .hero__title, .hero__video, .hero__lead, .hero__actions { order: 0; }
+      .hero__title, .hero__video-wrap, .hero__lead, .hero__actions { order: 0; }
 
       .hero__title { font-size: clamp(32px, 3.5vw, 52px); }
 
@@ -1802,9 +1859,16 @@
         </div>
         </div>
 
-        <video class="hero__video" controls playsinline preload="metadata">
-          <source src="assets/video_para_pagina_de_vendas_1080p.mp4" type="video/mp4">
-        </video>
+        <div class="hero__video-wrap" id="hero-video-wrap">
+          <div class="hero__video-frame" id="hero-video-frame">
+            <video class="hero__video" id="hero-video" controls autoplay muted playsinline preload="auto">
+              <source src="assets/video_para_pagina_de_vendas_1080p.mp4" type="video/mp4">
+            </video>
+            <button class="hero__video-close" id="hero-video-close" type="button" aria-label="Fechar vídeo">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="container">
@@ -2793,6 +2857,52 @@
         window.addEventListener('scroll', function () {
           set(hero.getBoundingClientRect().bottom < bar.offsetHeight);
         }, { passive: true });
+      }
+    })();
+  </script>
+
+  <script>
+    /* Vídeo do hero: autoplay (mudo) e mini player que acompanha ao rolar. */
+    (function () {
+      var wrap = document.getElementById('hero-video-wrap');
+      var frame = document.getElementById('hero-video-frame');
+      var video = document.getElementById('hero-video');
+      var close = document.getElementById('hero-video-close');
+      if (!wrap || !frame || !video) return;
+
+      var dismissed = false;
+
+      var tryPlay = function () {
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      };
+      tryPlay();
+
+      var setFloating = function (on) {
+        frame.classList.toggle('is-floating', on);
+      };
+
+      var onVisibility = function (entries) {
+        var visible = entries[0].isIntersecting;
+        if (visible) {
+          setFloating(false);
+        } else if (!dismissed && !video.paused && !video.ended) {
+          setFloating(true);
+        }
+      };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(onVisibility, { threshold: 0.25 }).observe(wrap);
+      }
+
+      video.addEventListener('ended', function () { setFloating(false); });
+
+      if (close) {
+        close.addEventListener('click', function () {
+          dismissed = true;
+          video.pause();
+          setFloating(false);
+        });
       }
     })();
   </script>
