@@ -280,6 +280,17 @@
 
     .hero__note { font-size: 15px; color: var(--on-dark); }
 
+    .hero__video {
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 16 / 9;
+      display: block;
+      margin-top: 12px;
+      background: #000;
+      border: 1px solid var(--line-dark);
+      border-radius: var(--radius);
+    }
+
     .facts {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
@@ -1749,6 +1760,10 @@
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           </a>
         </div>
+
+        <video class="hero__video" controls playsinline preload="metadata">
+          <source src="assets/video_para_pagina_de_vendas_1080p.mp4" type="video/mp4">
+        </video>
       </div>
 
       <div class="container">
