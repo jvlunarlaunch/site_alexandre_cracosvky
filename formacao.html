@@ -280,15 +280,49 @@
 
     .hero__note { font-size: 15px; color: var(--on-dark); }
 
+    .hero__text { display: flex; flex-direction: column; gap: 28px; }
+
     .hero__video {
       width: 100%;
-      max-width: 900px;
       aspect-ratio: 16 / 9;
       display: block;
-      margin-top: 12px;
+      order: -1;                 /* mobile: vídeo acima da headline */
       background: #000;
       border: 1px solid var(--line-dark);
       border-radius: var(--radius);
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+    }
+
+    @media (max-width: 959px) { .hero { padding-top: 28px; } }
+
+    /* Desktop: texto à esquerda, vídeo à direita, hero inteira na primeira tela. */
+    @media (min-width: 960px) {
+      .hero {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: calc(100vh - 69px);
+        min-height: calc(100svh - 69px);
+        padding-top: clamp(24px, 4vh, 48px);
+      }
+
+      .hero__content {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        align-items: center;
+        gap: clamp(32px, 4vw, 64px);
+      }
+
+      .hero > .container { width: 100%; }
+
+      .hero__video { order: 0; }
+
+      .hero__title { font-size: clamp(32px, 3.5vw, 52px); }
+
+      .hero__text { gap: clamp(16px, 2.6vh, 28px); }
+
+      .facts { margin-top: clamp(24px, 5vh, 56px); }
+      .facts__item { padding: 20px 24px 24px 0; }
     }
 
     .facts {
@@ -1748,6 +1782,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero section--dark">
       <div class="container hero__content">
+        <div class="hero__text">
         <h1 class="hero__title">Formação em Valuation, Estratégia e M&amp;A.</h1>
         <p class="hero__lead">
           Domine valuation, estratégia e M&amp;A do <strong>básico ao avançado</strong>,
@@ -1759,6 +1794,7 @@
             Inscrever-se
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
           </a>
+        </div>
         </div>
 
         <video class="hero__video" controls playsinline preload="metadata">
